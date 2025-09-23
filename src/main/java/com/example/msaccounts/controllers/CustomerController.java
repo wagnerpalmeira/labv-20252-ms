@@ -1,7 +1,11 @@
 package com.example.msaccounts.controllers;
 
 import com.example.msaccounts.Service.CustomerService;
+import com.example.msaccounts.dto.input.CreateCustomerDTO;
+import com.example.msaccounts.dto.output.CustomerResponseDto;
+import com.example.msaccounts.mapper.CustomerMapper;
 import com.example.msaccounts.model.Customer;
+import jakarta.validation.Valid;
 import jakarta.websocket.server.PathParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,22 +19,28 @@ import java.util.UUID;
 public class CustomerController {
 
     private final CustomerService customerService;
+    private final CustomerMapper customerMapper;
 
-    public CustomerController(CustomerService customerService) {
+    public CustomerController(CustomerService customerService, CustomerMapper customerMapper) {
         this.customerService = customerService;
+        this.customerMapper = customerMapper;
     }
 
     @PostMapping
-    public ResponseEntity<Void> create(@RequestBody Customer customer) {
+    public ResponseEntity<Void> create(@RequestBody @Valid CreateCustomerDTO customerDto) {
+        Customer customer = customerMapper.fromCreateDtoToEntity(customerDto);
         var customerCreated = customerService.createCustomer(customer);
         URI location = URI.create("/customers/" + customerCreated.getId());
         return ResponseEntity.created(location).build();
     }
 
     @GetMapping
-    public ResponseEntity<List<Customer>> list() {
+    public ResponseEntity<List<CustomerResponseDto>> list() {
         var customers = customerService.listAll();
-        return ResponseEntity.ok().body(customers);
+        var customersDto = customers.stream().map(
+                (customer -> customerMapper.fromEntityToDto(customer))
+        ).toList();
+        return ResponseEntity.ok().body(customersDto);
     }
 
     @GetMapping("/{id}")

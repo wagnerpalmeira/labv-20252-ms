@@ -24,6 +24,13 @@ public class Customer {
     public Customer() {
     }
 
+    public Customer(String name, String email, String mobileNumber, String password) {
+        this.name = name;
+        this.email = email;
+        this.mobileNumber = mobileNumber;
+        this.password = password;
+    }
+
     public Customer(UUID id, String name, String email, String mobileNumber, String password) {
         this.id = id;
         this.name = name;

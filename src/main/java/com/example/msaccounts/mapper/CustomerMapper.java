@@ -19,6 +19,7 @@ public class CustomerMapper {
 
     public CustomerResponseDto fromEntityToDto(Customer customer) {
         return new CustomerResponseDto(
+                customer.getId(),
                 customer.getEmail(),
                 customer.getName(),
                 customer.getMobileNumber()

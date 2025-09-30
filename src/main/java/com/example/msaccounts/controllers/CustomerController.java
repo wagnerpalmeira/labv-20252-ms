@@ -5,8 +5,10 @@ import com.example.msaccounts.dto.input.CreateCustomerDTO;
 import com.example.msaccounts.dto.output.CustomerResponseDto;
 import com.example.msaccounts.mapper.CustomerMapper;
 import com.example.msaccounts.model.Customer;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.websocket.server.PathParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,10 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+@Tag(
+        name = "CRUD REST APIs for Customers",
+        description = "CRUD REST APIs to CREATE, UPDATE, FETCH AND DELETE account details"
+)
 @RestController
 @RequestMapping("/api/v1/customers")
 public class CustomerController {
@@ -26,6 +32,12 @@ public class CustomerController {
         this.customerMapper = customerMapper;
     }
 
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "HTTP Status CREATED"
+            ),
+    })
     @PostMapping
     public ResponseEntity<Void> create(@RequestBody @Valid CreateCustomerDTO customerDto) {
         Customer customer = customerMapper.fromCreateDtoToEntity(customerDto);
